@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#11111b">
+<title>КТО ПИЗДАНУЛ?</title>
+<style>
+:root{
+  --bg:#101018;--panel:#1b1b29;--panel2:#242437;--text:#f7f5ff;
+  --muted:#aaa7bc;--accent:#a78bfa;--accent2:#7c3aed;
+  --good:#35c98a;--bad:#ff647c;--line:#39384d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at top,#25203a 0%,var(--bg) 58%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+.app{width:min(920px,100%);margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.brand{font-weight:1000;letter-spacing:.045em;font-size:clamp(23px,5vw,42px);line-height:1}
+.pill{border:1px solid var(--line);background:#ffffff0b;border-radius:999px;padding:9px 14px;color:var(--muted);font-weight:700;white-space:nowrap}
+.card{background:linear-gradient(145deg,#222235f5,#171722f5);border:1px solid #ffffff18;border-radius:26px;padding:clamp(20px,4vw,38px);box-shadow:0 24px 80px #0007}
+.center{text-align:center}
+h1{font-size:clamp(38px,9vw,76px);line-height:.98;margin:10px 0 16px;font-weight:1000;letter-spacing:-.04em}
+.subtitle{color:var(--muted);font-size:clamp(14px,2.4vw,18px);line-height:1.5}
+.btn{border:0;border-radius:16px;padding:16px 22px;font-size:clamp(16px,2.5vw,20px);font-weight:850;cursor:pointer;transition:transform .12s,filter .12s}
+.btn:active,.choice:active{transform:scale(.985)}
+.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;box-shadow:0 8px 26px #7c3aed55}
+.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.start-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:28px}
+.progress-row{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-weight:750;font-size:14px;margin-bottom:12px}
+.track{height:8px;background:#ffffff12;border-radius:99px;overflow:hidden;margin-bottom:24px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#d8b4fe);border-radius:99px;transition:width .25s}
+.message-label{color:var(--accent);font-weight:900;letter-spacing:.12em;text-transform:uppercase;font-size:12px;margin-bottom:12px}
+.message{background:linear-gradient(135deg,#302b46,#242238);border:1px solid #ffffff19;border-radius:20px;padding:clamp(22px,5vw,42px);font-size:clamp(23px,4.7vw,40px);font-weight:850;line-height:1.25;overflow-wrap:anywhere;white-space:pre-wrap;min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center}
+.date{color:var(--muted);font-size:13px;text-align:center;margin:12px 0 25px;min-height:18px}
+.question{font-size:clamp(18px,3vw,23px);font-weight:850;margin:0 0 14px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.choice{background:#ffffff0b;color:var(--text);border:1.5px solid var(--line);border-radius:16px;padding:18px 10px;font-size:clamp(17px,2.8vw,22px);font-weight:850;cursor:pointer;min-height:68px}
+.choice:hover{border-color:var(--accent);background:#a78bfa18}
+.choice:disabled{cursor:default;opacity:1}
+.choice.selected{border-color:var(--accent);background:#a78bfa25}
+.choice.correct{border-color:var(--good);background:#35c98a20;color:#a6f4d0}
+.choice.wrong{border-color:var(--bad);background:#ff647c1c;color:#ffb4c0}
+.feedback{margin-top:20px;padding:17px 19px;border-radius:16px;background:#ffffff0a;border:1px solid var(--line);font-size:clamp(16px,2.5vw,20px);font-weight:750;line-height:1.4}
+.feedback.good{border-color:#35c98a70;background:#35c98a13}
+.feedback.bad{border-color:#ff647c70;background:#ff647c12}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
+.score{color:var(--muted);font-weight:800}
+.hidden{display:none!important}
+.result-score{font-size:clamp(54px,12vw,100px);font-weight:1000;line-height:1;margin:18px 0}
+.result-caption{color:var(--muted);font-size:18px}
+.result-stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:25px 0}
+.stat{background:#ffffff0b;border:1px solid var(--line);border-radius:15px;padding:14px 20px;min-width:120px}
+.stat strong{display:block;font-size:26px}
+.stat span{font-size:13px;color:var(--muted)}
+.footer{text-align:center;color:#77748a;font-size:12px;margin-top:15px}
+@media(max-width:600px){
+ body{padding:12px;align-items:flex-start}
+ .app{margin:12px auto}
+ .top{align-items:flex-start}
+ .pill{font-size:12px;padding:8px 10px}
+ .card{border-radius:21px}
+ .choices{grid-template-columns:1fr;gap:9px}
+ .choice{min-height:58px;padding:14px}
+ .message{min-height:135px}
+ .bottom{align-items:stretch;flex-direction:column-reverse}
+ .bottom .btn{width:100%}
+ .score{text-align:center}
+}
+@media(min-width:900px){
+ .card{padding:42px}
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="top">
+    <div class="brand">КТО ПИЗДАНУЛ?</div>
+    <div class="pill" id="topScore">0 очков</div>
+  </div>
+
+  <section class="card center" id="welcome">
+    <div class="message-label">Легендарная викторина</div>
+    <h1>КТО<br>ПИЗДАНУЛ?</h1>
+    <p class="subtitle">Тима, Саша или Кирилл?<br>Читай сообщение, выбирай автора и проверь свою интуицию.</p>
+    <div class="start-actions">
+      <button class="btn primary" id="startBtn">НАЧАТЬ ИГРУ</button>
+      <button class="btn secondary" id="fullBtn">На весь экран</button>
+    </div>
+    <p class="footer"><span id="totalCount">31</span> вопрос · +1 за каждый правильный ответ</p>
+  </section>
+
+  <section class="card hidden" id="game">
+    <div class="progress-row"><span id="counter">ВОПРОС 1 ИЗ 31</span><span id="percent">0%</span></div>
+    <div class="track"><div class="fill" id="progress"></div></div>
+    <div class="message-label">Кто это написал?</div>
+    <div class="message" id="message"></div>
+    <div class="date" id="date"></div>
+    <p class="question">Выбирай автора:</p>
+    <div class="choices" id="choices">
+      <button class="choice" data-name="Тима">Тима</button>
+      <button class="choice" data-name="Саша">Саша</button>
+      <button class="choice" data-name="Кирилл">Кирилл</button>
+    </div>
+    <div class="feedback hidden" id="feedback" aria-live="polite"></div>
+    <div class="bottom">
+      <div class="score" id="scoreLine">Счёт: 0</div>
+      <button class="btn primary hidden" id="nextBtn">СЛЕДУЮЩИЙ ВОПРОС →</button>
+    </div>
+  </section>
+
+  <section class="card center hidden" id="result">
+    <div class="message-label">Игра окончена</div>
+    <h1>ИТОГ</h1>
+    <div class="result-score" id="finalScore">0/31</div>
+    <div class="result-caption" id="finalText"></div>
+    <div class="result-stats">
+      <div class="stat"><strong id="rightCount">0</strong><span>Правильно</span></div>
+      <div class="stat"><strong id="wrongCount">0</strong><span>Ошибки</span></div>
+      <div class="stat"><strong id="percentFinal">0%</strong><span>Точность</span></div>
+    </div>
+    <div class="start-actions">
+      <button class="btn primary" id="restartBtn">ИГРАТЬ ЕЩЁ РАЗ</button>
+      <button class="btn secondary" id="resultFullBtn">На весь экран</button>
+    </div>
+  </section>
+  <div class="footer">Работает офлайн · Можно открыть прямо с телефона</div>
+</main>
+
+<script>
+const questions = [
+  // Саша
+  {text:"Решил пернуть и обосрался",author:"Саша",date:"15.09.26 в 23:08"},
+  {text:"Бля яйцо из трусов выпало:(",author:"Саша",date:"15.06.24 в 1:37"},
+  {text:"Пизда почему от этой жижи кардан рвёт пиздец",author:"Саша",date:"19.06.25 в 17:46"},
+  {text:"Пизду иногда лижу",author:"Саша",date:"26.08.24 в 23:06"},
+  {text:"Пизда типо заболела хуякс мирамистин заказал🤣🤣🤣",author:"Саша",date:"30.08.24 в 0:16"},
+  {text:"Сосать хуй - бесплатно",author:"Саша",date:"29.07.26 в 16:44"},
+  {text:"Теперь писька не стоит😢",author:"Саша",date:"18.09.24 в 21:00"},
+  {text:"Подписался на базу арсена макаряна",author:"Саша",date:"04.10.24 в 1:30"},
+  {text:"А я пернул и надристал",author:"Саша",date:"01.02.25 в 11:33"},
+  {text:"Бля я кашлял, блюванул и серанул думал что обосрался но все обошлось",author:"Саша",date:"28.08.23 в 0:06"},
+
+  // Тима
+  {text:"Эй, малыш, у тебя случайно нет баллов на карте ликвида ?)",author:"Тима",date:"21.02.26 в 10:45"},
+  {text:"да иди ка ты нахуй, ебанутая",author:"Тима",date:"30.01.25 в 17:48"},
+  {text:"Здравствуйте! Иди нахуй, мальчик",author:"Тима",date:"12.08.2023 в 13:33"},
+  {text:"СЫНЫ ШЛЮХ С ТРАССЫ ПО 2 РУБЛЯ ЧАС НАХУЙ",author:"Тима",date:"22.04.25 в 23:01"},
+  {text:"Ебать я серанул в штаны",author:"Тима",date:"02.07.24 в 23:00"},
+  {text:"Просто привыкните,что хорошим настроением надо делиться с людьми, а плохое надо засунуть себе в очко",author:"Тима",date:"26.12.2023 в 2:40"},
+  {text:"Зашёл в падик. Задумался. И нечаянно пукнул",author:"Тима",date:"10.05.2025 в 21:12"},
+  {text:"Я че похож на умственно отсталого долбаеба что-ли",author:"Тима",date:"17.10.2026 в 12:04"},
+  {text:"Я долбаеб",author:"Тима",date:"29.01.2026 в 0:01"},
+  {text:"Я сру 4 раз за утро",author:"Тима",date:"10.08.2026 в 11:13"},
+
+  // Кирилл
+  {text:"иди нахуй далбаебина ебаная.",author:"Кирилл",date:"27.07.24 в 12:00"},
+  {text:"я тебя сразу же выселю нахуй.",author:"Кирилл",date:"27.07.24 в 12:00"},
+  {text:"это конечно пиздец но я рад что избавился от этого пидараса",author:"Кирилл",date:"08.11.24 в 17:58"},
+  {text:"Я блять еблан походу",author:"Кирилл",date:"13.07.23 в 16:09"},
+  {text:"Бля даймне посрать каточку ему",author:"Кирилл",date:"21.10.22 в 16:58"},
+  {text:"Давай, порванный еблет и потекшая ноздря, сладких снов и спокойной ночи",author:"Кирилл",date:"23.03.24 в 0:25"},
+  {text:"Ебусь в жопу и лечу😂",author:"Кирилл",date:"11.05.2023 в 8:48"},
+  {text:"Пошлая сучка ищет папика",author:"Кирилл",date:"06.09.2023 в 14:50"},
+  {text:"я хуею с этой прикормки",author:"Кирилл",date:"06.02.2025 в 0:41"},
+  {text:"это не пиздец, это полнейший пиздец если честно",author:"Кирилл",date:"17.06.2024 в 13:37"},
+  {text:"один абобус другой валенок, третий «педик», шикарный набор, а еще один пулеметчик джо",author:"Кирилл",date:"10.09.2024 в 23:34"}
+];
+
+let order=[],index=0,score=0,answered=false,wrong=0;
+const $=id=>document.getElementById(id);
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function updateScore(){$("topScore").textContent=score+" очков";$("scoreLine").textContent="Счёт: "+score;}
+function start(){
+  order=shuffle(questions);index=0;score=0;wrong=0;answered=false;
+  $("welcome").classList.add("hidden");$("result").classList.add("hidden");$("game").classList.remove("hidden");
+  updateScore();render();
+}
+function render(){
+  answered=false;
+  const q=order[index];
+  $("counter").textContent=`ВОПРОС ${index+1} ИЗ ${order.length}`;
+  const pct=Math.round(index/order.length*100);
+  $("percent").textContent=pct+"%";$("progress").style.width=pct+"%";
+  $("message").textContent=q.text;$("date").textContent=q.date;
+  $("feedback").className="feedback hidden";$("feedback").textContent="";
+  $("nextBtn").classList.add("hidden");
+  document.querySelectorAll(".choice").forEach(b=>{b.disabled=false;b.className="choice";});
+}
+function answer(name,button){
+  if(answered)return;answered=true;
+  const q=order[index];const correct=name===q.author;
+  if(correct)score++;else wrong++;
+  document.querySelectorAll(".choice").forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.name===q.author)b.classList.add("correct");
+    else if(b===button)b.classList.add("wrong");
+  });
+  const fb=$("feedback");
+  fb.classList.remove("hidden");fb.classList.add(correct?"good":"bad");
+  fb.textContent=correct?`✓ Правильно! Это ${q.author}.`:`✗ Не угадал! Это ${q.author}.`;
+  updateScore();
+  $("nextBtn").textContent=index===order.length-1?"ПОСМОТРЕТЬ РЕЗУЛЬТАТ →":"СЛЕДУЮЩИЙ ВОПРОС →";
+  $("nextBtn").classList.remove("hidden");
+}
+function next(){
+  if(!answered)return;
+  index++;
+  if(index>=order.length){finish();return;}
+  render();
+}
+function finish(){
+  $("game").classList.add("hidden");$("result").classList.remove("hidden");
+  $("progress").style.width="100%";$("finalScore").textContent=`${score}/${order.length}`;
+  $("rightCount").textContent=score;$("wrongCount").textContent=wrong;
+  const pct=Math.round(score/order.length*100);$("percentFinal").textContent=pct+"%";
+  $("finalText").textContent=pct===100?"Безупречно. Ты знаешь их слишком хорошо.":pct>=75?"Отличный результат. Почти всех раскусил.":pct>=50?"Неплохо, но некоторые сообщения сбили с толку.":"Кажется, авторы сами уже не помнят, кто это писал.";
+}
+function fullscreen(){
+  const el=document.documentElement;
+  if(!document.fullscreenElement && el.requestFullscreen)el.requestFullscreen().catch(()=>{});
+  else if(document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+}
+$("totalCount").textContent=questions.length;
+$("startBtn").addEventListener("click",start);
+$("nextBtn").addEventListener("click",next);
+$("restartBtn").addEventListener("click",start);
+$("fullBtn").addEventListener("click",fullscreen);
+$("resultFullBtn").addEventListener("click",fullscreen);
+document.querySelectorAll(".choice").forEach(b=>b.addEventListener("click",()=>answer(b.dataset.name,b)));
+document.addEventListener("keydown",e=>{
+  if($("game").classList.contains("hidden"))return;
+  if(!answered && ["1","2","3"].includes(e.key))document.querySelectorAll(".choice")[Number(e.key)-1].click();
+  if(answered && (e.key==="Enter"||e.key===" "))$("nextBtn").click();
+});
+</script>
+</body>
+</html>
